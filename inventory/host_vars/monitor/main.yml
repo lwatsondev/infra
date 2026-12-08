@@ -32,8 +32,8 @@ borgmatic_config_sqlite_databases:
 _notifications_apprise_urls_uk:
   - url: "{{ borgmatic_uptime_kuma_push_url }}?-status=up&method=get"
     tags:
-      - "borgmatic-start-html"
-      - "borgmatic-ok-html"
+      - "borgmatic-start"
+      - "borgmatic-ok"
   - url: "{{ borgmatic_uptime_kuma_push_url }}?-status=down&method=get"
     tags:
-      - "borgmatic-error-html"
+      - "borgmatic-error"

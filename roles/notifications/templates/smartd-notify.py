@@ -3,7 +3,7 @@
 # /// script
 # requires-python = ">=3.14"
 # dependencies = [
-#   "apprise",
+#   "apprise>=2.4",
 # ]
 # ///
 
@@ -16,7 +16,6 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from enum import Enum, auto
-from html import escape
 from logging import INFO, Formatter, basicConfig, getLogger
 from logging.handlers import SysLogHandler
 from pathlib import Path
@@ -141,18 +140,7 @@ def main() -> None:
     except subprocess.CalledProcessError, FileNotFoundError:
         attrs = ""
 
-    html_body = (
-        f"<b>{event.header}</b>\n \n"
-        f"<b>Host:</b> {escape(hostname)}\n"
-        f"<b>Device:</b> {escape(display_device)}\n"
-        f"<b>Failure:</b> {escape(failtype)}\n"
-        f"<b>Summary:</b> {escape(message)}"
-    )
-
-    if attrs:
-        html_body += f"\n \n<pre>{escape(attrs.strip())}</pre>"
-
-    md_body = (
+    body = (
         f"**{event.header}**\n"
         f"**Host:** {hostname}\n"
         f"**Device:** {display_device}\n"
@@ -161,28 +149,21 @@ def main() -> None:
     )
 
     if attrs:
-        md_body += f"\n```\n{attrs.strip()}\n```"
+        body += f"\n```\n{attrs.strip()}\n```"
 
     ap = Apprise()
     cfg = AppriseConfig()
     cfg.add(APPRISE_CONFIG)
     ap.add(cfg)
 
-    ok_html = ap.notify(
-        body=html_body,
+    ok = ap.notify(
+        body=body,
         notify_type=event.notify_type,
-        body_format=NotifyFormat.HTML,
-        tag=f"{event.tag}-html",
+        body_format=NotifyFormat.MARKDOWN,
+        tag=event.tag,
     )
 
-    ok_md = ap.notify(
-        body=md_body,
-        notify_type=event.notify_type,
-        body_format=NotifyFormat.TEXT,
-        tag=f"{event.tag}-md",
-    )
-
-    if not ok_html and not ok_md:
+    if not ok:
         log.warning(
             f"Notification failed or no URLs configured for {failtype} on {display_device}"
         )

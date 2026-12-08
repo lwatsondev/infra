@@ -7,6 +7,6 @@ zfs_monitoring_telegram_bot_token: "{{ _vault_zfs_monitoring_telegram_bot_token 
 _notifications_apprise_urls_zfs:
   - url: "tgram://{{ zfs_monitoring_telegram_bot_token }}/{{ telegram_chat_id }}"
     tags:
-      - "zfs-error-html"
-      - "zfs-warning-html"
-      - "zfs-ok-html"
+      - "zfs-error"
+      - "zfs-warning"
+      - "zfs-ok"

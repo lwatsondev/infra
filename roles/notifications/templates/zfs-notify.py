@@ -3,7 +3,7 @@
 # /// script
 # requires-python = ">=3.14"
 # dependencies = [
-#   "apprise",
+#   "apprise>=2.4",
 # ]
 # ///
 
@@ -16,7 +16,6 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from enum import Enum, auto
-from html import escape
 from logging import INFO, Formatter, basicConfig, getLogger
 from logging.handlers import SysLogHandler
 from pathlib import Path
@@ -250,59 +249,37 @@ def main() -> None:
     display_device = resolve_display_device(vdev_path) if vdev_path else ""
     status_output = pool_status(pool)
 
-    html_device_line = (
-        f"<b>Device:</b> {escape(display_device)}\n" if display_device else ""
-    )
-    html_body = (
-        f"<b>{event.header}</b>\n \n"
-        f"<b>Host:</b> {escape(hostname)}\n"
-        f"<b>Pool:</b> {escape(pool)}\n"
-        f"{html_device_line}"
-        f"<b>Event:</b> {escape(subclass)}\n"
-        f"<b>Time:</b> {escape(time_string)}"
-    )
-
-    if status_output:
-        html_body += f"\n \n<pre>{escape(status_output.strip())}</pre>"
-
-    md_device_line = f"**Device:** {display_device}\n" if display_device else ""
-    md_body = (
+    device_line = f"**Device:** {display_device}\n" if display_device else ""
+    body = (
         f"**{event.header}**\n"
         f"**Host:** {hostname}\n"
         f"**Pool:** {pool}\n"
-        f"{md_device_line}"
+        f"{device_line}"
         f"**Event:** {subclass}\n"
         f"**Time:** {time_string}"
     )
 
     if status_output:
-        md_body += f"\n```\n{status_output.strip()}\n```"
+        body += f"\n```\n{status_output.strip()}\n```"
 
     ap = Apprise()
     cfg = AppriseConfig()
     cfg.add(APPRISE_CONFIG)
     ap.add(cfg)
 
-    ok_html = ap.notify(
-        body=html_body,
+    ok = ap.notify(
+        body=body,
         notify_type=event.notify_type,
-        body_format=NotifyFormat.HTML,
-        tag=f"{event.tag}-html",
+        body_format=NotifyFormat.MARKDOWN,
+        tag=event.tag,
     )
 
-    ok_md = ap.notify(
-        body=md_body,
-        notify_type=event.notify_type,
-        body_format=NotifyFormat.TEXT,
-        tag=f"{event.tag}-md",
-    )
-
-    if not ok_html and not ok_md:
+    if not ok:
         log.warning(
             f"Notification failed or no URLs configured for {subclass} on {pool}"
         )
     else:
-        log.info(f"{subclass} on {pool}: sent (html={ok_html}, md={ok_md})")
+        log.info(f"{subclass} on {pool}: sent")
 
 
 if __name__ == "__main__":

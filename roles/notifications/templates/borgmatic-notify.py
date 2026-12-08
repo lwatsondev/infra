@@ -3,7 +3,7 @@
 # /// script
 # requires-python = ">=3.14"
 # dependencies = [
-#   "apprise",
+#   "apprise>=2.4",
 # ]
 # ///
 
@@ -13,7 +13,6 @@
 
 import sys
 from dataclasses import dataclass
-from html import escape
 from logging import INFO, Formatter, basicConfig, getLogger
 from logging.handlers import SysLogHandler
 from socket import gethostname
@@ -39,42 +38,30 @@ EVENTS: dict[str, Event] = {
     "start": Event(
         tag="borgmatic-start",
         notify_type=NotifyType.INFO,
-        header="🔵 <b>borgmatic</b>: backup started",
+        header="🔵 **borgmatic**: backup started",
     ),
     "finish": Event(
         tag="borgmatic-ok",
         notify_type=NotifyType.SUCCESS,
-        header="🟢 <b>borgmatic</b>: backup finished",
+        header="🟢 **borgmatic**: backup finished",
     ),
     "error": Event(
         tag="borgmatic-error",
         notify_type=NotifyType.FAILURE,
-        header="🔴 <b>borgmatic</b>: backup failed",
+        header="🔴 **borgmatic**: backup failed",
     ),
 }
 
 
-def build_html_body(
+def build_body(
     event_name: str, *, header: str, hostname: str, error_args: list[str]
 ) -> str:
-    match event_name:
-        case "error":
-            error_text = escape(" ".join(error_args))
-            return f"{header} on <b>{hostname}</b>\n \n<pre>{error_text}</pre>"
-        case _:
-            return f"{header} on <b>{hostname}</b>"
-
-
-def build_md_body(
-    event_name: str, *, header: str, hostname: str, error_args: list[str]
-) -> str:
-    md_header = header.replace("<b>", "**").replace("</b>", "**")
     match event_name:
         case "error":
             error_text = " ".join(error_args)
-            return f"{md_header} on **{hostname}**\n```\n{error_text}\n```"
+            return f"{header} on **{hostname}**\n```\n{error_text}\n```"
         case _:
-            return f"{md_header} on **{hostname}**"
+            return f"{header} on **{hostname}**"
 
 
 def main() -> None:
@@ -94,28 +81,16 @@ def main() -> None:
     cfg.add(APPRISE_CONFIG)
     ap.add(cfg)
 
-    ok_html = ap.notify(
-        body=build_html_body(
-            event_name,
-            header=event.header,
-            hostname=escape(hostname),
-            error_args=sys.argv[2:],
-        ),
-        notify_type=event.notify_type,
-        body_format=NotifyFormat.HTML,
-        tag=f"{event.tag}-html",
-    )
-
-    ok_md = ap.notify(
-        body=build_md_body(
+    ok = ap.notify(
+        body=build_body(
             event_name, header=event.header, hostname=hostname, error_args=sys.argv[2:]
         ),
         notify_type=event.notify_type,
-        body_format=NotifyFormat.TEXT,
-        tag=f"{event.tag}-md",
+        body_format=NotifyFormat.MARKDOWN,
+        tag=event.tag,
     )
 
-    if not ok_html and not ok_md:
+    if not ok:
         log.error(f"Notification failed: {event_name}")
 
 
