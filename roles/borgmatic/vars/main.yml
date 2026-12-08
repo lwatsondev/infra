@@ -13,9 +13,11 @@ __borgmatic_global_settings:
     - "/root"
     - "/usr/local"
     - "/var/log"
+    - "/var/spool/cron"
   exclude_patterns:
     - "/var/cache"
     - "/var/tmp"
+    - "/var/log/journal"
     - "**/.cache"
   source_directories_must_exist: false
   exclude_caches: true
@@ -28,3 +30,10 @@ __borgmatic_global_settings:
   checks:
     - name: "archives"
       frequency: "1 week"
+
+__borgmatic_os_settings:
+  Debian:
+    source_directories:
+      - "/var/backups/packages"
+    before_backup:
+      - "install -d -m 0755 /var/backups/packages && apt-mark showmanual > /var/backups/packages/apt-manual.txt"
