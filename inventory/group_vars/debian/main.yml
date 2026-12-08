@@ -32,6 +32,7 @@ common_packages:
   - "ldnsutils"
   - "mtr-tiny"
   - "net-tools"
+  - "podman"
   - "psmisc"
   - "python3-apt"
   - "strace"
