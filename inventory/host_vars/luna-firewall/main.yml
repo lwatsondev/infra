@@ -1,4 +1,12 @@
 ---
+_sysctl_vars_host:
+  # The default of 4096 overflows under torrent traffic.
+  - name: "net.netfilter.nf_conntrack_max"
+    value: 65536
+
+  - name: "net.netfilter.nf_conntrack_buckets"
+    value: 65536
+
 systemd_network_networkd_configure: true
 systemd_network_networkd_config:
   - section: "Network"
