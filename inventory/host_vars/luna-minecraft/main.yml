@@ -1,0 +1,83 @@
+---
+systemd_network_wait_online_any: false
+
+systemd_network_files:
+  - filename: "00-ens18.network"
+    config:
+      - section: "Match"
+        options:
+          Name: "ens18"
+      - section: "Network"
+        options:
+          Address:
+            - "109.169.11.132/29"
+            - "2001:1b40:5000:51::4/64"
+          Gateway:
+            - "109.169.11.129"
+            - "2001:1b40:5000:51::1"
+          IPv6AcceptRA: "no"
+  - filename: "01-ens19.network"
+    config:
+      - section: "Match"
+        options:
+          Name: "ens19"
+      - section: "Network"
+        options:
+          DHCP: "yes"
+      - section: "DHCPv4"
+        options:
+          UseDomains: "yes"
+          UseGateway: "no"
+      - section: "IPv6AcceptRA"
+        options:
+          UseDNS: "no"
+          UseGateway: "no"
+      - section: "Route"
+        options:
+          Destination: "100.64.0.0/10"
+          Gateway: "{{ _site_gateway }}"
+
+borgmatic_mariadb_password: "{{ _vault_borgmatic_mariadb_password }}"
+
+borgmatic_config_source_directories:
+  - "/home/minecraft/stacks/minecraft"
+  - "/var/backups/mariadb"
+
+borgmatic_config_sqlite_databases:
+  - path: "/home/minecraft/stacks/minecraft/data/minecraft/plugins/VanishSystem/vanishsystem.db"
+    name: "vanishsystem"
+  - path: "/home/minecraft/stacks/minecraft/data/minecraft/plugins/Waystones/waystones.db"
+    name: "waystones"
+
+# Live MariaDB files are dumped instead, and Paper regenerates the rest on start.
+# The sqlite hook dump is the restore source, so skip the live DB files.
+borgmatic_config_exclude_patterns:
+  - "/home/minecraft/stacks/minecraft/data/mariadb"
+  - "/home/minecraft/stacks/minecraft/data/minecraft/cache"
+  - "/home/minecraft/stacks/minecraft/data/minecraft/libraries"
+  - "/home/minecraft/stacks/minecraft/data/minecraft/versions"
+  - "/home/minecraft/stacks/minecraft/data/minecraft/plugins/VanishSystem/vanishsystem.db*"
+  - "/home/minecraft/stacks/minecraft/data/minecraft/plugins/Waystones/waystones.db*"
+
+# The "all" dump skips the mysql schema, so users and grants are dumped separately.
+borgmatic_config_before_backup:
+  - "install -d -m 0700 /var/backups/mariadb && umask 077 && MYSQL_PWD={{ borgmatic_mariadb_password }} mariadb-dump --host=127.0.0.1 --user=backup --system=users > /var/backups/mariadb/users.sql"
+  - "run0 --user=minecraft podman exec minecraft rcon-cli save-off"
+  - "run0 --user=minecraft podman exec minecraft rcon-cli save-all flush"
+
+borgmatic_config_after_backup:
+  - "run0 --user=minecraft podman exec minecraft rcon-cli save-on"
+
+borgmatic_config_on_error:
+  - "/usr/local/libexec/notifications/borgmatic-notify.py error {error}"
+  - "run0 --user=minecraft podman exec minecraft rcon-cli save-on"
+
+# The backup@127.0.0.1 account and the host's mariadb-client were set up by hand, not by Ansible.
+borgmatic_config_mariadb_databases:
+  - name: "all"
+    format: "sql"
+    hostname: "127.0.0.1"
+    port: 3306
+    username: "backup"
+    password: "{{ borgmatic_mariadb_password }}"
+    options: "--single-transaction"

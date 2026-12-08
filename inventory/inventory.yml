@@ -43,8 +43,6 @@ all:
       ansible_host: "media.internal.luna.lwatson.dev"
     luna-cappuccino:
       ansible_host: "cappuccino.internal.luna.lwatson.dev"
-    luna-gentoogram:
-      ansible_host: "gentoogram.internal.luna.lwatson.dev"
     luna-gitea:
       ansible_host: "gitea.internal.luna.lwatson.dev"
     luna-znc:
@@ -55,6 +53,8 @@ all:
       ansible_host: "firewall.internal.luna.lwatson.dev"
     luna-reverse-proxy:
       ansible_host: "reverse-proxy.internal.luna.lwatson.dev"
+    luna-minecraft:
+      ansible_host: "minecraft.internal.luna.lwatson.dev"
     luna-jumphost:
       ansible_host: "luna-jumphost.hedgehog-skate.ts.net"
       ansible_user: "root"
@@ -90,13 +90,13 @@ all:
         luna-rehome:
         luna-media:
         luna-cappuccino:
-        luna-gentoogram:
         luna-gitea:
         luna-znc:
         luna-firewall:
         luna-gitea-runner-01:
         luna-reverse-proxy:
         luna-jumphost:
+        luna-minecraft:
         ceres-exit-hpl-01:
     zfs:
       hosts:
@@ -137,13 +137,13 @@ all:
         luna-rehome:
         luna-media:
         luna-cappuccino:
-        luna-gentoogram:
         luna-gitea:
         luna-znc:
         luna-firewall:
         luna-gitea-runner-01:
         luna-reverse-proxy:
         luna-jumphost:
+        luna-minecraft:
     templates:
       hosts:
         # ceres-template-debian-13-vm:
@@ -172,12 +172,12 @@ all:
         luna-rehome:
         luna-media:
         luna-cappuccino:
-        luna-gentoogram:
         luna-gitea:
         luna-znc:
         luna-firewall:
         luna-jumphost:
         luna-reverse-proxy:
+        luna-minecraft:
     docker:
       hosts:
         serenity:
