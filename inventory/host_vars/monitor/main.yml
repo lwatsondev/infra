@@ -29,6 +29,10 @@ borgmatic_config_sqlite_databases:
   - path: "/home/uptimekuma/stacks/uptimekuma/data/kuma.db"
     name: "kuma"
 
+# The sqlite hook dump is the restore source, so skip the live DB files.
+borgmatic_config_exclude_patterns:
+  - "/home/uptimekuma/stacks/uptimekuma/data/kuma.db*"
+
 _notifications_apprise_urls_uk:
   - url: "{{ borgmatic_uptime_kuma_push_url }}?-status=up&method=get"
     tags:

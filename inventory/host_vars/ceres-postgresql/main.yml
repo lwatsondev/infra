@@ -4,6 +4,11 @@ borgmatic_postgresql_password: "{{ _vault_borgmatic_postgresql_password }}"
 
 borgmatic_config_source_directories:
   - "/etc/postgresql"
+  - "/var/backups/postgresql"
+
+# The custom-format "all" dump runs pg_dump per database, which never includes roles.
+borgmatic_config_before_backup:
+  - "install -d -m 0700 /var/backups/postgresql && umask 077 && run0 --user=postgres pg_dumpall --globals-only > /var/backups/postgresql/globals.sql"
 
 borgmatic_config_postgresql_databases:
   - name: "all"

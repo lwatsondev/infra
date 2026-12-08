@@ -5,3 +5,7 @@ borgmatic_config_source_directories:
 borgmatic_config_sqlite_databases:
   - path: "/home/rehome/stacks/rehome/data/app.db"
     name: "rehome"
+
+# The sqlite hook dump is the restore source, so skip the live DB files.
+borgmatic_config_exclude_patterns:
+  - "/home/rehome/stacks/rehome/data/app.db*"

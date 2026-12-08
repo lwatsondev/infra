@@ -6,6 +6,7 @@ borgmatic_config_source_directories:
 
 borgmatic_config_exclude_patterns:
   - "/home/git/stacks/gitea/data/postgres"
+  - "/home/git/stacks/gitea/data/redis"
 
 borgmatic_config_postgresql_databases:
   - name: "gitea"

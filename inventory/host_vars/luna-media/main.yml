@@ -1,3 +1,9 @@
 ---
 borgmatic_config_source_directories:
   - "/home/mediaserver/stacks/mediaserver"
+
+# Regenerable Plex data. The database lives in Plug-in Support/Databases.
+borgmatic_config_exclude_patterns:
+  - "/home/mediaserver/stacks/mediaserver/config/plex/Library/Application Support/Plex Media Server/Media"
+  - "/home/mediaserver/stacks/mediaserver/config/plex/Library/Application Support/Plex Media Server/Metadata"
+  - "/home/mediaserver/stacks/mediaserver/config/plex/Library/Application Support/Plex Media Server/Cache"

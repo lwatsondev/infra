@@ -4,6 +4,11 @@ borgmatic_config_encryption_passphrase: "{{ _vault_borgmatic_config_encryption_p
 borgmatic_config_source_directories:
   - "/home/frigate/stacks/frigate"
 
+# The sqlite hook dump is the restore source, so skip the live DB files.
+borgmatic_config_exclude_patterns:
+  - "/home/frigate/stacks/frigate/config/frigate.db*"
+  - "/home/frigate/stacks/frigate/config/backup.db"
+
 borgmatic_config_sqlite_databases:
   - path: "/home/frigate/stacks/frigate/config/frigate.db"
     name: "frigate"

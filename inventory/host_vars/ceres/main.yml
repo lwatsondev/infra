@@ -26,6 +26,10 @@ borgmatic_config_repositories:
   - path: "ssh://fm3226@fm3226.rsync.net/./borg/ceres"
     label: "rsync.net"
 
+borgmatic_config_sqlite_databases:
+  - path: "/var/lib/pve-cluster/config.db"
+    name: "pve-cluster"
+
 borgmatic_config_keep_monthly: 6
 
 _notifications_apprise_urls_uk:
